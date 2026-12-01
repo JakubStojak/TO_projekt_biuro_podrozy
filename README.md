@@ -1,2 +1,6 @@
 # TO_projekt_biuro_podrozy
-AutorzyL
+
+Nazwa zespołu: Pandy
+Autorzy:
+
+Alicja Janik, Jakub Stojak, Bartosz Walczak, Jan Furtak
