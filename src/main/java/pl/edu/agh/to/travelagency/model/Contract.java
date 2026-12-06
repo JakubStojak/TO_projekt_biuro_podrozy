@@ -36,6 +36,11 @@ public class Contract {
 
     private LocalDate signingDate;
 
+    private String status;
+
+    @OneToOne(mappedBy = "contract")
+    private PaymentDue paymentDue;
+
     @ManyToMany
     @JoinTable(
             name = "contract_participants",
@@ -100,6 +105,14 @@ public class Contract {
     public Set<Person> getParticipants() {
         return participants;
     }
+
+    public Vacation getVacation() { return vacation; }
+
+    public String getStatus() { return status; }
+
+    public void setStatus(String status) { this.status = status; }
+
+    public PaymentDue getPaymentDue() { return paymentDue; }
 
     @Override
     public boolean equals(Object o) {
