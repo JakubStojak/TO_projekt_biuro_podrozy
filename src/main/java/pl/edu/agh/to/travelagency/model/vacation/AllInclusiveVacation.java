@@ -15,8 +15,8 @@ public class AllInclusiveVacation extends Vacation {
         super();
     }
 
-    public AllInclusiveVacation(String offeringName, LocalDate startDate, LocalDate endDate) {
-        super(offeringName, startDate, endDate);
+    public AllInclusiveVacation(String offeringName, String location, LocalDate startDate, LocalDate endDate) {
+        super(offeringName, location, startDate, endDate);
     }
 
     @Override

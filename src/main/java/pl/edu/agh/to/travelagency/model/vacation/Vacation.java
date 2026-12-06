@@ -17,13 +17,15 @@ public abstract class Vacation {
     protected UUID id;
 
     protected String offeringName;
+    protected String location;
     protected LocalDate startDate;
     protected LocalDate endDate;
 
     protected Vacation() {}
 
-    protected Vacation(String offeringName, LocalDate startDate, LocalDate endDate) {
+    protected Vacation(String offeringName, String location, LocalDate startDate, LocalDate endDate) {
         this.offeringName = Objects.requireNonNull(offeringName);
+        this.location = Objects.requireNonNull(location);
         this.startDate = Objects.requireNonNull(startDate);
         this.endDate = Objects.requireNonNull(endDate);
     }
@@ -57,4 +59,8 @@ public abstract class Vacation {
     }
 
     public abstract VacationType getVacationType();
+
+    public String getLocation() { return location; }
+
+    public void setLocation(String location) { this.location = location; }
 }

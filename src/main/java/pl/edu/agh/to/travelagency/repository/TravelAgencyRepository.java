@@ -1,9 +1,9 @@
 package pl.edu.agh.to.travelagency.repository;
 
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.jpa.repository.JpaRepository;
 import pl.edu.agh.to.travelagency.model.TravelAgency;
 
 import java.util.UUID;
 
-public interface TravelAgencyRepository extends CrudRepository<TravelAgency, UUID> {
+public interface TravelAgencyRepository extends JpaRepository<TravelAgency, UUID> {
 }

@@ -15,8 +15,8 @@ public class DynamicPackagingVacation extends Vacation {
         super();
     }
 
-    public DynamicPackagingVacation(String offeringName, LocalDate startDate, LocalDate endDate) {
-        super(offeringName, startDate, endDate);
+    public DynamicPackagingVacation(String offeringName, String location, LocalDate startDate, LocalDate endDate) {
+        super(offeringName, location, startDate, endDate);
     }
 
     @Override

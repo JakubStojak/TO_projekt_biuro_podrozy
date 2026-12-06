@@ -15,8 +15,8 @@ public class CruiseShipVacation extends Vacation {
         super();
     }
 
-    public CruiseShipVacation(String offeringName, LocalDate startDate, LocalDate endDate) {
-        super(offeringName, startDate, endDate);
+    public CruiseShipVacation(String offeringName, String location, LocalDate startDate, LocalDate endDate) {
+        super(offeringName, location, startDate, endDate);
     }
 
     @Override
