@@ -2,7 +2,6 @@ package pl.edu.agh.to.travelagency.frontend.service;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.RestClient;
-import pl.edu.agh.to.travelagency.controller.ApiController;
 import pl.edu.agh.to.travelagency.frontend.model.ContractDto;
 
 import java.util.List;
@@ -20,6 +19,20 @@ public class ApiClient {
         return restClient.get()
                 .uri("/contracts")
                 .retrieve()
-                .body(new ParameterizedTypeReference<List<ContractDto>>() {});
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public String exportCsv() {
+        return restClient.post()
+                .uri("/csv/export")
+                .retrieve()
+                .body(String.class);
+    }
+
+    public String importCsv() {
+        return restClient.post()
+                .uri("/csv/import")
+                .retrieve()
+                .body(String.class);
     }
 }

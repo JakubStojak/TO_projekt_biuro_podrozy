@@ -56,14 +56,43 @@ public class MainApp extends Application {
 
         refreshButton.setOnAction(e -> loadContracts(refreshButton));
 
+        Button exportButton = new Button("Eksportuj CSV");
+
+        exportButton.setStyle("""
+        -fx-background-color: #15803D;
+        -fx-text-fill: white;
+        -fx-font-size: 13px;
+        -fx-font-weight: bold;
+        -fx-padding: 10px 20px;
+        -fx-background-radius: 6px;
+        -fx-cursor: hand;
+        """);
+
+        exportButton.setOnAction(e -> exportCsv(exportButton));
+
+        Button importButton = new Button("Importuj z CSV");
+
+        importButton.setStyle("""
+        -fx-background-color: #15803D;
+        -fx-text-fill: white;
+        -fx-font-size: 13px;
+        -fx-font-weight: bold;
+        -fx-padding: 10px 20px;
+        -fx-background-radius: 6px;
+        -fx-cursor: hand;
+        """);
+
+        importButton.setOnAction(e -> importCsv(importButton, refreshButton));
+
         HBox toolbar = new HBox();
         toolbar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         toolbar.getChildren().addAll(heading);
+        toolbar.setSpacing(12);
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        toolbar.getChildren().addAll(spacer, refreshButton);
+        toolbar.getChildren().addAll(spacer, refreshButton, exportButton, importButton);
 
         statusLabel.setStyle("""
             -fx-font-size: 12px;
@@ -151,13 +180,13 @@ public class MainApp extends Application {
         amountColumn.setMinWidth(130);
         amountColumn.setStyle("-fx-alignment: CENTER-RIGHT;");
 
-        table.getColumns().setAll(
+        table.getColumns().setAll(List.of(
                 numberColumn,
                 typeColumn,
                 clientColumn,
                 participantsColumn,
                 amountColumn
-        );
+        ));
 
         table.setColumnResizePolicy(
                 TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
@@ -229,7 +258,98 @@ public class MainApp extends Application {
         thread.start();
     }
 
-    public static void main(String[] args) {
+    private void exportCsv(Button exportButton) {
+
+        exportButton.setDisable(true);
+        statusLabel.setText("Eksportowanie plików CSV...");
+
+        Task<String> task = new Task<>() {
+            @Override
+            protected String call() {
+                return apiClient.exportCsv();
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+            exportButton.setDisable(false);
+
+            statusLabel.setText("Eksport CSV zakończony pomyślnie.");
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Eksport CSV");
+            alert.setHeaderText("Eksport zakończony");
+            alert.setContentText(
+                    "Pliki CSV zostały zapisane w katalogu csv_data."
+            );
+            alert.showAndWait();
+        });
+
+        task.setOnFailed(e -> {
+            exportButton.setDisable(false);
+
+            statusLabel.setText("Nie udało się wyeksportować danych.");
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Błąd eksportu");
+            alert.setHeaderText("Eksport CSV nie powiódł się");
+            alert.setContentText(
+                    task.getException().getMessage()
+            );
+            alert.showAndWait();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void importCsv(Button importButton, Button refreshButton) {
+
+        importButton.setDisable(true);
+        statusLabel.setText("Importowanie plików CSV...");
+
+        Task<String> task = new Task<>() {
+            @Override
+            protected String call() {
+                return apiClient.importCsv();
+            }
+        };
+
+        task.setOnSucceeded(e -> {
+            importButton.setDisable(false);
+
+            statusLabel.setText("Import z CSV zakończony pomyślnie.");
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Import CSV");
+            alert.setHeaderText("Import zakończony");
+            alert.setContentText(
+                    "Dane zostały zaimportowane z katalogu csv_data."
+            );
+            alert.showAndWait();
+            loadContracts(refreshButton);
+        });
+
+        task.setOnFailed(e -> {
+            importButton.setDisable(false);
+
+            statusLabel.setText("Nie udało się importować danych.");
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Błąd importu");
+            alert.setHeaderText("Import CSV nie powiódł się");
+            alert.setContentText(
+                    task.getException().getMessage()
+            );
+            alert.showAndWait();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    static void main(String[] args) {
         Application.launch(MainApp.class, args);
     }
 }
