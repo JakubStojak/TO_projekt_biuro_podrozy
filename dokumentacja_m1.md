@@ -56,7 +56,7 @@
 
 ## 3. Schemat powiązań i dziedziczenia klas
 
-![Schemat klas](schemat_m1.jpg)
+![Schemat klas](schemat_m1.png)
 
 ## 4. Opis stworzonych klas i ich odpowiedzialności
 
