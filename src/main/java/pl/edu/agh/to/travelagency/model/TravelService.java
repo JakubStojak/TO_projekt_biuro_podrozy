@@ -29,4 +29,16 @@ public class TravelService {
     public UUID getId() { return id; }
 
     public String getName() { return name; }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public VacationType getDedicatedVacationType() {
+        return dedicatedVacationType;
+    }
 }
