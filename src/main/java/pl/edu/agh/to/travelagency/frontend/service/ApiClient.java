@@ -1,6 +1,7 @@
 package pl.edu.agh.to.travelagency.frontend.service;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 import pl.edu.agh.to.travelagency.frontend.model.*;
 
@@ -32,10 +33,14 @@ public class ApiClient {
     }
 
     public void deleteAgency(UUID id) {
-        restClient.delete()
-                .uri("/agencies/{id}", id)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.delete()
+                    .uri("/agencies/{id}", id)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpServerErrorException e) {
+            throw new IllegalStateException("Nie można usunąć tej agencji, ponieważ występuje w przynajmniej jednej umowie.");
+        }
     }
 
     public List<PersonDto> getPersons() {
@@ -54,10 +59,14 @@ public class ApiClient {
     }
 
     public void deletePerson(UUID id) {
-        restClient.delete()
-                .uri("/persons/{id}", id)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.delete()
+                    .uri("/persons/{id}", id)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpServerErrorException e) {
+            throw new IllegalStateException("Nie można usunąć tej osoby, ponieważ występuje w przynajmniej jednej umowie.");
+        }
     }
 
     public List<ClientDto> getClients() {
@@ -68,10 +77,14 @@ public class ApiClient {
     }
 
     public void deleteClient(UUID id) {
-        restClient.delete()
-                .uri("/clients/{id}", id)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.delete()
+                    .uri("/clients/{id}", id)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpServerErrorException e) {
+            throw new IllegalStateException("Nie można usunąć tego klienta, ponieważ ma zawartą przynajmniej jedną umowę.");
+        }
     }
 
     public List<TravelServiceDto> getServices() {
@@ -90,10 +103,14 @@ public class ApiClient {
     }
 
     public void deleteService(UUID id) {
-        restClient.delete()
-                .uri("/services/{id}", id)
-                .retrieve()
-                .toBodilessEntity();
+        try {
+            restClient.delete()
+                    .uri("/services/{id}", id)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (HttpServerErrorException e) {
+            throw new IllegalStateException("Nie można usunąć tej usługi, ponieważ jest wykorzystywana przez przynajmniej jedną umowę.");
+        }
     }
 
     public List<PriceDto> getPrices() {

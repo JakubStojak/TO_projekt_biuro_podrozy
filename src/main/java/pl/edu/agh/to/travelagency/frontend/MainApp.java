@@ -77,7 +77,7 @@ public class MainApp extends Application {
         return tab;
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         launch(args);
     }
 }
