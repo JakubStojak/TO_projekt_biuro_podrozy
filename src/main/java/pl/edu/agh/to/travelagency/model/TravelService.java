@@ -3,6 +3,7 @@ package pl.edu.agh.to.travelagency.model;
 import jakarta.persistence.*;
 import pl.edu.agh.to.travelagency.model.vacation.VacationType;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -16,14 +17,26 @@ public class TravelService {
     private String category;
     @Enumerated(EnumType.STRING)
     private VacationType dedicatedVacationType;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ServiceProvider serviceProvider;
+    @Enumerated(EnumType.STRING)
+    private ServiceOption serviceOption;
 
     protected TravelService() {}
 
-    public TravelService(String name, String description, String category, VacationType dedicatedVacationType) {
+    public TravelService(String name, String description, String category, VacationType dedicatedVacationType, ServiceProvider serviceProvider) {
+        this(name, description, category, dedicatedVacationType, serviceProvider, null);
+    }
+
+    public TravelService(String name, String description, String category, VacationType dedicatedVacationType,
+                         ServiceProvider serviceProvider, ServiceOption serviceOption) {
         this.name = name;
         this.description = description;
         this.category = category;
         this.dedicatedVacationType = dedicatedVacationType;
+        this.serviceProvider = Objects.requireNonNull(serviceProvider);
+        this.serviceOption = serviceOption;
     }
 
     public UUID getId() { return id; }
@@ -40,5 +53,17 @@ public class TravelService {
 
     public VacationType getDedicatedVacationType() {
         return dedicatedVacationType;
+    }
+
+    public ServiceProvider getServiceProvider() {
+        return serviceProvider;
+    }
+
+    public ServiceOption getServiceOption() {
+        return serviceOption;
+    }
+
+    public void setServiceOption(ServiceOption serviceOption) {
+        this.serviceOption = serviceOption;
     }
 }

@@ -5,6 +5,7 @@ import pl.edu.agh.to.travelagency.model.vacation.VacationType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -22,11 +23,16 @@ public class PriceListItem {
     private boolean isIncludedInPackage;
     private LocalDate validFrom;
     private LocalDate validTo;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ServiceAvailability availability;
+    private int includedDailyLimit;
 
     protected PriceListItem() {}
 
     public PriceListItem(TravelAgency travelAgency, TravelService service, VacationType vacationType,
-                         BigDecimal unitPrice, boolean isIncludedInPackage, LocalDate validFrom, LocalDate validTo) {
+                         BigDecimal unitPrice, boolean isIncludedInPackage, LocalDate validFrom, LocalDate validTo,
+                         ServiceAvailability availability,  int includedDailyLimit) {
         this.travelAgency = travelAgency;
         this.service = service;
         this.vacationType = vacationType;
@@ -34,6 +40,8 @@ public class PriceListItem {
         this.isIncludedInPackage = isIncludedInPackage;
         this.validFrom = validFrom;
         this.validTo = validTo;
+        this.availability = availability;
+        this.includedDailyLimit = includedDailyLimit;
     }
 
     public UUID getId() { return id; }
@@ -47,4 +55,41 @@ public class PriceListItem {
     public BigDecimal getUnitPrice() { return unitPrice; }
 
     public boolean isIncludedInPackage() { return isIncludedInPackage; }
+
+    public ServiceAvailability getAvailability() {
+        return availability;
+    }
+
+    public void setAvailability(ServiceAvailability availability) {
+        this.availability = Objects.requireNonNull(availability);
+    }
+
+    public int getIncludedDailyLimit() {
+        return includedDailyLimit;
+    }
+
+    public void setIncludedDailyLimit(int includedDailyLimit) {
+        this.includedDailyLimit = includedDailyLimit;
+    }
+
+    public LocalDate getValidFrom() {
+        return validFrom;
+    }
+
+    public LocalDate getValidTo() {
+        return validTo;
+    }
+
+    public boolean isOrderable() {
+        return availability != ServiceAvailability.NOT_APPLICABLE;
+    }
+
+    public boolean isApplicableOn(LocalDate date) {
+        if (date == null) {
+            return true;
+        }
+        boolean afterStart = validFrom == null || !date.isBefore(validFrom);
+        boolean beforeEnd = validTo == null || !date.isAfter(validTo);
+        return afterStart && beforeEnd;
+    }
 }

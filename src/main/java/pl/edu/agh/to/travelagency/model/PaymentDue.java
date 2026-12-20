@@ -16,6 +16,7 @@ public class PaymentDue {
     private Contract contract;
     private BigDecimal baseAmount;
     private BigDecimal extraServicesAmount;
+    private BigDecimal walletCoveredAmount = BigDecimal.ZERO;
     private BigDecimal totalAmount;
     private BigDecimal paidAmount;
     private LocalDate dueDate;
@@ -38,6 +39,12 @@ public class PaymentDue {
 
     public Contract getContract() { return contract; }
 
+    public BigDecimal getBaseAmount() { return baseAmount != null ? baseAmount : BigDecimal.ZERO; }
+
+    public BigDecimal getExtraServicesAmount() { return extraServicesAmount != null ? extraServicesAmount : BigDecimal.ZERO; }
+
+    public BigDecimal getWalletCoveredAmount() { return walletCoveredAmount != null ? walletCoveredAmount : BigDecimal.ZERO; }
+
     public BigDecimal getTotalAmount() { return totalAmount; }
 
     public BigDecimal getPaidAmount() { return paidAmount; }
@@ -45,4 +52,12 @@ public class PaymentDue {
     public LocalDate getDueDate() { return dueDate; }
 
     public String getPaymentStatus() { return paymentStatus; }
+
+    public void updateExtraServices(BigDecimal grossExtraServicesAmount, BigDecimal walletCoveredAmount) {
+        BigDecimal gross = grossExtraServicesAmount != null ? grossExtraServicesAmount.max(BigDecimal.ZERO) : BigDecimal.ZERO;
+        BigDecimal covered = walletCoveredAmount != null ? walletCoveredAmount.max(BigDecimal.ZERO).min(gross) : BigDecimal.ZERO;
+        this.extraServicesAmount = gross;
+        this.walletCoveredAmount = covered;
+        this.totalAmount = getBaseAmount().add(gross.subtract(covered).max(BigDecimal.ZERO));
+    }
 }
