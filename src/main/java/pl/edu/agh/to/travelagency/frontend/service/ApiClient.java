@@ -3,7 +3,11 @@ package pl.edu.agh.to.travelagency.frontend.service;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
-import pl.edu.agh.to.travelagency.frontend.model.*;
+import pl.edu.agh.to.travelagency.model.vacation.VacationType;
+import pl.edu.agh.to.travelagency.security.UserRole;
+import pl.edu.agh.to.travelagency.dto.*;
+import pl.edu.agh.to.travelagency.model.ServiceProvider;
+import pl.edu.agh.to.travelagency.model.TravelService;
 
 import java.util.List;
 import java.util.UUID;
@@ -11,10 +15,29 @@ import java.util.UUID;
 public class ApiClient {
     private final RestClient restClient;
 
+    private final UserDto user;
+
     public ApiClient() {
-        this.restClient = RestClient.builder()
+        this(new UserDto(UserRole.OFFICE, null, "Biuro", true));
+    }
+
+    public ApiClient(UserDto user) {
+        this.user = user;
+        RestClient.Builder builder = RestClient.builder()
                 .baseUrl("http://localhost:8080/api")
-                .build();
+                .defaultHeader("X-User-Role", user.role().name());
+        if (user.provider() != null) {
+            builder.defaultHeader("X-Provider", user.provider().name());
+        }
+        this.restClient = builder.build();
+    }
+
+    public boolean canEdit() {
+        return user.canEdit();
+    }
+
+    public UserDto getUser() {
+        return user;
     }
 
     public List<AgencyDto> getAgencies(){
@@ -24,7 +47,7 @@ public class ApiClient {
                 .body(new ParameterizedTypeReference<>() {});
     }
 
-    public AgencyDto addAgency(AgencyRequestDto agency){
+    public AgencyDto addAgency(AgencyRequest agency){
         return restClient.post()
                 .uri("/agencies")
                 .body(agency)
@@ -50,7 +73,7 @@ public class ApiClient {
                 .body(new ParameterizedTypeReference<>() {});
     }
 
-    public PersonDto addPerson(PersonRequestDto person) {
+    public PersonDto addPerson(PersonRequest person) {
         return restClient.post()
                 .uri("/persons")
                 .body(person)
@@ -87,19 +110,19 @@ public class ApiClient {
         }
     }
 
-    public List<TravelServiceDto> getServices() {
+    public List<TravelService> getServices() {
         return restClient.get()
                 .uri("/services")
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
     }
 
-    public TravelServiceDto addService(TravelServiceDto service) {
+    public TravelService addService(ServiceRequest service) {
         return restClient.post()
                 .uri("/services")
                 .body(service)
                 .retrieve()
-                .body(TravelServiceDto.class);
+                .body(TravelService.class);
     }
 
     public void deleteService(UUID id) {
@@ -127,7 +150,7 @@ public class ApiClient {
                 .body(new ParameterizedTypeReference<>() {});
     }
 
-    public List<ContractDto> getContracts() {
+    public List<ContractOutputDto> getContracts() {
         return restClient.get()
                 .uri("/contracts")
                 .retrieve()
@@ -146,5 +169,112 @@ public class ApiClient {
                 .uri("/csv/import")
                 .retrieve()
                 .body(String.class);
+    }
+
+    public AgencyDto updateAgency(UUID id, AgencyRequest dto) {
+        return restClient.put()
+                .uri("/agencies/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(AgencyDto.class);
+    }
+
+    public PersonDto updatePerson(UUID id, PersonRequest dto) {
+        return restClient.put()
+                .uri("/persons/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(PersonDto.class);
+    }
+
+    public ClientDto updateClient(UUID id, ClientRequest dto) {
+        return restClient.put()
+                .uri("/clients/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(ClientDto.class);
+    }
+
+    public ClientDto addClient(ClientRequest dto) {
+        return restClient.post()
+                .uri("/clients")
+                .body(dto)
+                .retrieve()
+                .body(ClientDto.class);
+    }
+
+    public TravelService updateService(UUID id, ServiceRequest dto) {
+        return restClient.put()
+                .uri("/services/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(TravelService.class);
+    }
+
+    public VacationDto updateVacation(UUID id, VacationRequest dto) {
+        return restClient.put()
+                .uri("/vacations/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(VacationDto.class);
+    }
+
+    public VacationDto addVacation(VacationRequest dto) {
+        return restClient.post()
+                .uri("/vacations")
+                .body(dto)
+                .retrieve()
+                .body(VacationDto.class);
+    }
+
+    public void deleteVacation(UUID id) {
+        restClient.delete()
+                .uri("/vacations/{id}", id)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public PriceDetailsDto updatePrice(UUID id, PriceRequest dto) {
+        return restClient.put()
+                .uri("/prices/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(PriceDetailsDto.class);
+    }
+
+    public PriceDetailsDto addPrice(PriceRequest dto) {
+        return restClient.post()
+                .uri("/prices")
+                .body(dto)
+                .retrieve()
+                .body(PriceDetailsDto.class);
+    }
+
+    public void deletePrice(UUID id) {
+        restClient.delete()
+                .uri("/prices/{id}", id)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public List<VacationDto> getVacations() {
+        return restClient.get()
+                .uri("/vacations")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public List<PriceDetailsDto> getPriceDetails() {
+        return restClient.get()
+                .uri("/prices/details")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public List<ServiceOptionDto> getServiceOptions(VacationType type) {
+        return restClient.get()
+                .uri("/service-options?vacationType={type}", type.name())
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
     }
 }

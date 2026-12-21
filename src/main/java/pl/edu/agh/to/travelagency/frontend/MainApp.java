@@ -1,4 +1,3 @@
-
 package pl.edu.agh.to.travelagency.frontend;
 
 import javafx.application.Application;
@@ -45,7 +44,13 @@ public class MainApp extends Application {
                         new PaymentView(apiClient, statusLabel).getView()),
 
                 createTab("Umowy",
-                        new ContractView(apiClient, statusLabel).getView())
+                        new ContractView(apiClient, statusLabel).getView()),
+
+                createTab("Wypoczynek",
+                        new VacationView(apiClient, statusLabel).getView()),
+
+                createTab("Opcje usług",
+                        new ServiceOptionView(apiClient, statusLabel).getView())
         );
 
         statusLabel.setStyle("""
@@ -77,7 +82,7 @@ public class MainApp extends Application {
         return tab;
     }
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         launch(args);
     }
 }

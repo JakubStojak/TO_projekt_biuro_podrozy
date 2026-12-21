@@ -1,11 +1,10 @@
-
 package pl.edu.agh.to.travelagency.frontend.view;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
 
-import pl.edu.agh.to.travelagency.frontend.model.ContractDto;
+import pl.edu.agh.to.travelagency.dto.ContractOutputDto;
 import pl.edu.agh.to.travelagency.frontend.service.ApiClient;
 
 import java.text.NumberFormat;
@@ -15,7 +14,7 @@ public class ContractView {
 
     private final ApiClient api;
     private final javafx.scene.control.Label status;
-    private final TableView<ContractDto> table =
+    private final TableView<ContractOutputDto> table =
             ViewSupport.table("Brak zawartych umów");
 
     public ContractView(ApiClient api, javafx.scene.control.Label status) {
@@ -25,15 +24,15 @@ public class ContractView {
 
     public VBox getView() {
         ViewSupport.addColumn(
-                table, "Numer umowy", ContractDto::contractNumber, 140
+                table, "Numer umowy", ContractOutputDto::contractNumber, 140
         );
         ViewSupport.addColumn(
                 table,
                 "Typ wypoczynku",
-                contract -> formatVacationType(contract.vacationType()),
+                contract -> formatVacationType(contract.vacationType() == null ? null : contract.vacationType().name()),
                 140
         );
-        ViewSupport.addColumn(table, "Klient", ContractDto::client, 160);
+        ViewSupport.addColumn(table, "Klient", ContractOutputDto::client, 160);
         ViewSupport.addColumn(
                 table,
                 "Uczestnicy",

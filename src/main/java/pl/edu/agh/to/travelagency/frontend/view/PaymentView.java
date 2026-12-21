@@ -1,11 +1,10 @@
-
 package pl.edu.agh.to.travelagency.frontend.view;
 
 import javafx.scene.control.Button;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.VBox;
 
-import pl.edu.agh.to.travelagency.frontend.model.PaymentDto;
+import pl.edu.agh.to.travelagency.dto.PaymentDto;
 import pl.edu.agh.to.travelagency.frontend.service.ApiClient;
 
 import java.text.NumberFormat;
