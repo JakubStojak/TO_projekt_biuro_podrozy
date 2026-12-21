@@ -4,11 +4,12 @@ import org.junit.jupiter.api.Test;
 import pl.edu.agh.to.travelagency.model.person.Client;
 import pl.edu.agh.to.travelagency.model.person.Person;
 import pl.edu.agh.to.travelagency.model.vacation.AllInclusiveVacation;
+import pl.edu.agh.to.travelagency.model.vacation.VacationType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 class ModelUpdatesTest {
 
@@ -41,6 +42,18 @@ class ModelUpdatesTest {
 
         assertEquals(ServiceProvider.AIRLINE, fromOption.getServiceProvider());
         assertEquals(ServiceProvider.LOCAL_TOUR_COMPANY, custom.getServiceProvider());
+    }
+
+    @Test
+    void externalProvidersAreTheSameForMatrixAndCustomServices() {
+        TravelService excursion = new TravelService("Wycieczka", "", "Atrakcje", null, ServiceProvider.HOTEL, ServiceOption.EXCURSIONS);
+        TravelService kayaks = new TravelService("Kajaki", "", "Atrakcje", null, ServiceProvider.LOCAL_TOUR_COMPANY);
+        TravelService spa = new TravelService("Sauna", "", "SPA", null, ServiceProvider.SPA);
+
+        assertTrue(excursion.isExternalFor(VacationType.CRUISE_SHIP));
+        assertTrue(kayaks.isExternalFor(VacationType.ALL_INCLUSIVE));
+        assertFalse(spa.isExternalFor(VacationType.CRUISE_SHIP));
+        assertTrue(spa.isExternalFor(VacationType.DYNAMIC_PACKAGING));
     }
 
     private static void setProvider(TravelService service, ServiceProvider provider) {

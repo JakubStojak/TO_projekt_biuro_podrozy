@@ -4,13 +4,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.edu.agh.to.travelagency.dto.*;
 import pl.edu.agh.to.travelagency.model.*;
-import pl.edu.agh.to.travelagency.model.person.Person;
 import pl.edu.agh.to.travelagency.model.vacation.Vacation;
 import pl.edu.agh.to.travelagency.model.vacation.VacationType;
 import pl.edu.agh.to.travelagency.repository.ContractRepository;
 import pl.edu.agh.to.travelagency.repository.ContractServiceItemRepository;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -45,14 +43,15 @@ public class ContractOrderService {
                 .filter(p -> p.getService() != null)
                 .map(p -> new AvailableServiceDto(p.getId(), p.getService().getId(), p.getService().getName(),
                         p.getService().getCategory(), p.getAvailability(), p.getIncludedDailyLimit(), p.getUnitPrice(),
-                        p.getService().providerFor(type), isExternal(p.getService(), type)))
+                        p.getService().providerFor(type), p.getService().isExternalFor(type)))
                 .sorted(Comparator.comparing(AvailableServiceDto::name))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public ContractDetailsDto getDetails(UUID contractId) {
-        return toDetails(findContract(contractId));
+        Contract contract = findContract(contractId);
+        return DtoMapper.toDetails(contract, itemRepo.findByContractId(contract.getId()));
     }
 
     @Transactional
@@ -73,53 +72,8 @@ public class ContractOrderService {
         return getDetails(contractId);
     }
 
-    static boolean isExternal(TravelService service, VacationType type) {
-        if (service.getServiceOption() != null) {
-            return service.getServiceOption().isExternalFor(type);
-        }
-        ServiceProvider provider = service.getServiceProvider();
-        return type == VacationType.DYNAMIC_PACKAGING
-                || provider == ServiceProvider.AIRLINE
-                || provider == ServiceProvider.INSURER
-                || provider == ServiceProvider.CAR_RENTAL
-                || provider == ServiceProvider.LOCAL_TOUR_COMPANY;
-    }
-
-    private ContractDetailsDto toDetails(Contract c) {
-        Vacation v = c.getVacation();
-        VacationType type = v.getVacationType();
-        List<OrderedServiceDto> services = itemRepo.findByContractId(c.getId()).stream()
-                .sorted(Comparator.comparing(ContractServiceItem::getServiceDate, Comparator.nullsFirst(Comparator.naturalOrder())))
-                .map(i -> new OrderedServiceDto(i.getId(), i.getService().getId(), i.getService().getName(),
-                        i.getService().getCategory(), i.getService().providerFor(type), i.getQuantity(),
-                        i.getServiceDate(), i.isExtraPaid(), orZero(i.getRecordedPrice()),
-                        i.getWalletCoveredAmount(), i.getOutOfPocketAmount()))
-                .toList();
-
-        BigDecimal walletLimit = v.getPassengerWalletLimit();
-        BigDecimal walletUsed = services.stream().map(OrderedServiceDto::walletCovered).reduce(BigDecimal.ZERO, BigDecimal::add);
-        PaymentDue pay = c.getPaymentDue();
-        return new ContractDetailsDto(
-                c.getId(), c.getContractNumber(), type, v.getOfferingName(), v.getLocation(),
-                v.getStartDate(), v.getEndDate(),
-                c.getClient().getPerson().getFullName(), c.getTravelAgency().getName(),
-                c.getParticipants().stream().map(Person::getFullName).sorted().toList(),
-                c.getStatus(), services,
-                pay != null ? pay.getBaseAmount() : BigDecimal.ZERO,
-                pay != null ? pay.getExtraServicesAmount() : BigDecimal.ZERO,
-                walletLimit, walletUsed, walletLimit.subtract(walletUsed).max(BigDecimal.ZERO),
-                pay != null ? orZero(pay.getTotalAmount()) : BigDecimal.ZERO,
-                pay != null ? orZero(pay.getPaidAmount()) : BigDecimal.ZERO,
-                pay != null ? pay.getPaymentStatus() : null
-        );
-    }
-
     private Contract findContract(UUID id) {
         return contractRepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Nie znaleziono umowy: " + id));
-    }
-
-    private static BigDecimal orZero(BigDecimal value) {
-        return value != null ? value : BigDecimal.ZERO;
     }
 }

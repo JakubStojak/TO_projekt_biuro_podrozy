@@ -85,6 +85,13 @@ public class TravelService {
         return serviceOption != null ? serviceOption.providerFor(vacationType) : serviceProvider;
     }
 
+    public boolean isExternalFor(VacationType vacationType) {
+        if (serviceOption != null) {
+            return serviceOption.isExternalFor(vacationType);
+        }
+        return vacationType == VacationType.DYNAMIC_PACKAGING || serviceProvider.isExternal();
+    }
+
     @PrePersist
     void fillMissingProvider() {
         if (serviceProvider == null) {

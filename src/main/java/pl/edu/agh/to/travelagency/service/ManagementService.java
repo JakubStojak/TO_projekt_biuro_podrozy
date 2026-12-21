@@ -186,6 +186,11 @@ public class ManagementService {
         TravelService service = serviceRepo.findById(req.serviceId())
                 .orElseThrow(() -> new NoSuchElementException("Nie znaleziono usługi: " + req.serviceId()));
         validateDates(req.validFrom(), req.validTo());
+        boolean overlaps = priceRepo.findByTravelAgencyIdAndServiceIdAndVacationType(agency.getId(), service.getId(), req.vacationType())
+                .stream().anyMatch(p -> periodsOverlap(p.getValidFrom(), p.getValidTo(), req.validFrom(), req.validTo()));
+        if (overlaps) {
+            throw new IllegalStateException("Ta usługa ma już cenę w tym okresie - edytuj istniejącą pozycję cennika");
+        }
         BigDecimal unitPrice = req.unitPrice() != null ? req.unitPrice() : BigDecimal.ZERO;
         if (unitPrice.signum() < 0) {
             throw new IllegalArgumentException("Cena nie może być ujemna");
@@ -238,6 +243,12 @@ public class ManagementService {
         if (from != null && to != null && to.isBefore(from)) {
             throw new IllegalArgumentException("Data końca nie może być przed datą początku");
         }
+    }
+
+    private static boolean periodsOverlap(LocalDate from1, LocalDate to1, LocalDate from2, LocalDate to2) {
+        boolean startsBeforeOtherEnds = from1 == null || to2 == null || !from1.isAfter(to2);
+        boolean endsAfterOtherStarts = to1 == null || from2 == null || !to1.isBefore(from2);
+        return startsBeforeOtherEnds && endsAfterOtherStarts;
     }
 
     private static String nullToEmpty(String s) {

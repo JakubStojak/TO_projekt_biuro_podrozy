@@ -54,14 +54,12 @@ public class PaymentDue {
 
     public BigDecimal getWalletCoveredAmount() { return walletCoveredAmount != null ? walletCoveredAmount : BigDecimal.ZERO; }
 
-    public BigDecimal getTotalAmount() { return totalAmount; }
+    public BigDecimal getTotalAmount() { return totalAmount != null ? totalAmount : BigDecimal.ZERO; }
 
-    public BigDecimal getPaidAmount() { return paidAmount; }
+    public BigDecimal getPaidAmount() { return paidAmount != null ? paidAmount : BigDecimal.ZERO; }
 
     public BigDecimal getRemainingAmount() {
-        BigDecimal total = totalAmount != null ? totalAmount : BigDecimal.ZERO;
-        BigDecimal paid = paidAmount != null ? paidAmount : BigDecimal.ZERO;
-        return total.subtract(paid).max(BigDecimal.ZERO);
+        return getTotalAmount().subtract(getPaidAmount()).max(BigDecimal.ZERO);
     }
 
     public boolean isOverdue(LocalDate today) {
@@ -75,15 +73,13 @@ public class PaymentDue {
         if (amount.compareTo(getRemainingAmount()) > 0) {
             throw new IllegalArgumentException("Wpłata jest większa niż pozostała kwota: " + getRemainingAmount());
         }
-        paidAmount = (paidAmount != null ? paidAmount : BigDecimal.ZERO).add(amount);
+        paidAmount = getPaidAmount().add(amount);
         refreshStatus();
     }
 
     public LocalDate getDueDate() { return dueDate; }
 
     public String getPaymentStatus() { return paymentStatus; }
-
-    public List<PaymentRecord> getPaymentRecords() { return paymentRecords; }
 
     // zmiana ceny bazowej przelicza sumę do zapłaty
     public void setBaseAmount(BigDecimal baseAmount) {
@@ -103,8 +99,7 @@ public class PaymentDue {
     }
 
     private void refreshStatus() {
-        BigDecimal paid = paidAmount != null ? paidAmount : BigDecimal.ZERO;
-        if (paid.signum() <= 0) {
+        if (getPaidAmount().signum() <= 0) {
             paymentStatus = UNPAID;
         } else if (getRemainingAmount().signum() == 0) {
             paymentStatus = PAID;

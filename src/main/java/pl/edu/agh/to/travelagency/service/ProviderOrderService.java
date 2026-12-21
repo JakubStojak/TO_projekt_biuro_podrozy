@@ -41,7 +41,7 @@ public class ProviderOrderService {
             Contract contract = item.getContract();
             VacationType type = contract.getVacation().getVacationType();
             TravelService service = item.getService();
-            if (service.providerFor(type) == provider && ContractOrderService.isExternal(service, type)) {
+            if (service.providerFor(type) == provider && service.isExternalFor(type)) {
                 LocalDate from = item.getServiceDate() != null ? item.getServiceDate() : contract.getVacation().getStartDate();
                 LocalDate to = item.getServiceDate() != null ? item.getServiceDate() : contract.getVacation().getEndDate();
                 orders.add(order(contract, service.getName(), item.getQuantity(), from, to, false));

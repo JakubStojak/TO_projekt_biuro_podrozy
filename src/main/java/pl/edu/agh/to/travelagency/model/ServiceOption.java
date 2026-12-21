@@ -176,11 +176,7 @@ public enum ServiceOption {
         if (vacationType == VacationType.DYNAMIC_PACKAGING) {
             return true;
         }
-        ServiceProvider provider = providerFor(vacationType);
-        return provider == ServiceProvider.AIRLINE
-                || provider == ServiceProvider.INSURER
-                || provider == ServiceProvider.CAR_RENTAL
-                || provider == ServiceProvider.LOCAL_TOUR_COMPANY;
+        return providerFor(vacationType).isExternal();
     }
 
     public static List<ServiceOption> availableFor(VacationType vacationType) {

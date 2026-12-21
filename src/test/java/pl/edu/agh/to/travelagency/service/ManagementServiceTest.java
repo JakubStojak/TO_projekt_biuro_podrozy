@@ -17,6 +17,7 @@ import pl.edu.agh.to.travelagency.repository.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -161,5 +162,27 @@ class ManagementServiceTest {
         assertEquals("MoonTravel", dto.name());
         assertEquals("Gdansk", dto.address());
         assertEquals("a@b.pl", dto.email());
+    }
+
+    @Test
+    void rejectsSecondPriceForSamePeriod() {
+        UUID agencyId = UUID.randomUUID();
+        UUID serviceId = UUID.randomUUID();
+        TravelAgency agency = new TravelAgency("1234567890", "SunTravel", "a@b.pl", "1", "Krakow");
+        TravelService massage = new TravelService("Masaż", "", "SPA", null, ServiceProvider.SPA, ServiceOption.MASSAGE);
+        PriceListItem existing = new PriceListItem(agency, massage, VacationType.CRUISE_SHIP, new BigDecimal("250.00"), false,
+                LocalDate.of(2027, 1, 1), LocalDate.of(2027, 12, 31), ServiceAvailability.PAID, 0);
+        when(agencyRepo.findById(agencyId)).thenReturn(Optional.of(agency));
+        when(serviceRepo.findById(serviceId)).thenReturn(Optional.of(massage));
+        when(priceRepo.findByTravelAgencyIdAndServiceIdAndVacationType(any(), any(), any())).thenReturn(List.of(existing));
+
+        assertThrows(IllegalStateException.class, () -> service.createPrice(new PriceRequest(agencyId, serviceId,
+                VacationType.CRUISE_SHIP, new BigDecimal("300.00"), LocalDate.of(2027, 6, 1), null, null, null)));
+
+
+        when(priceRepo.save(any(PriceListItem.class))).thenAnswer(inv -> inv.getArgument(0));
+        PriceDetailsDto nextYear = service.createPrice(new PriceRequest(agencyId, serviceId, VacationType.CRUISE_SHIP,
+                new BigDecimal("300.00"), LocalDate.of(2028, 1, 1), LocalDate.of(2028, 12, 31), null, null));
+        assertEquals(LocalDate.of(2028, 1, 1), nextYear.validFrom());
     }
 }

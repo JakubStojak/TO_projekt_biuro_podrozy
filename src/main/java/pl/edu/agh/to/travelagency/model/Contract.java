@@ -121,8 +121,6 @@ public class Contract {
 
     public void setPaymentDue(PaymentDue paymentDue) { this.paymentDue = paymentDue; }
 
-    public List<ContractServiceItem> getServiceItems() { return serviceItems; }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

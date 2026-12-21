@@ -19,4 +19,8 @@ public enum ServiceProvider {
     public String getDisplayName() {
         return displayName;
     }
+
+    public boolean isExternal() {
+        return this == AIRLINE || this == INSURER || this == CAR_RENTAL || this == LOCAL_TOUR_COMPANY;
+    }
 }

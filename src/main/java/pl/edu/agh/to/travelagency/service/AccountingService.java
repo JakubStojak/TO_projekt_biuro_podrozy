@@ -7,7 +7,6 @@ import pl.edu.agh.to.travelagency.dto.AccountingEntryDto;
 import pl.edu.agh.to.travelagency.dto.AccountingSummaryDto;
 import pl.edu.agh.to.travelagency.dto.PaymentRecordDto;
 import pl.edu.agh.to.travelagency.dto.PaymentRequest;
-import pl.edu.agh.to.travelagency.model.Contract;
 import pl.edu.agh.to.travelagency.model.PaymentDue;
 import pl.edu.agh.to.travelagency.model.PaymentRecord;
 import pl.edu.agh.to.travelagency.repository.PaymentDueRepository;
@@ -42,7 +41,7 @@ public class AccountingService {
     public List<AccountingEntryDto> getEntries() {
         LocalDate today = LocalDate.now(clock);
         return paymentRepo.findAll().stream()
-                .map(p -> toEntry(p, today))
+                .map(p -> DtoMapper.toEntry(p, today))
                 .sorted(Comparator.comparing(AccountingEntryDto::dueDate, Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
     }
@@ -68,7 +67,7 @@ public class AccountingService {
         payment.registerPayment(req.amount());
         LocalDate date = req.paymentDate() != null ? req.paymentDate() : LocalDate.now(clock);
         recordRepo.save(new PaymentRecord(payment, req.amount(), date, req.note()));
-        return toEntry(paymentRepo.save(payment), LocalDate.now(clock));
+        return DtoMapper.toEntry(paymentRepo.save(payment), LocalDate.now(clock));
     }
 
     @Transactional(readOnly = true)
@@ -85,22 +84,7 @@ public class AccountingService {
                 .orElseThrow(() -> new NoSuchElementException("Brak należności dla umowy: " + contractId));
     }
 
-    private static AccountingEntryDto toEntry(PaymentDue p, LocalDate today) {
-        Contract c = p.getContract();
-        return new AccountingEntryDto(
-                c.getId(), c.getContractNumber(), c.getClient().getPerson().getFullName(),
-                c.getVacation().getVacationType(),
-                p.getBaseAmount(), p.getExtraServicesAmount(), p.getWalletCoveredAmount(),
-                orZero(p.getTotalAmount()), orZero(p.getPaidAmount()), p.getRemainingAmount(),
-                p.getDueDate(), p.getPaymentStatus(), p.isOverdue(today)
-        );
-    }
-
     private static BigDecimal sum(List<BigDecimal> values) {
         return values.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private static BigDecimal orZero(BigDecimal value) {
-        return value != null ? value : BigDecimal.ZERO;
     }
 }

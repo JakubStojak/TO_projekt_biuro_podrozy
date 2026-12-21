@@ -21,7 +21,6 @@ import java.util.*;
 @Service
 public class ContractManagementService {
     public static final String DEFAULT_STATUS = "ACTIVE";
-    public static final String UNPAID = "UNPAID";
 
     private final ContractRepository contractRepo;
     private final ClientRepository clientRepo;
@@ -90,7 +89,7 @@ public class ContractManagementService {
             throw new IllegalArgumentException("Kwota bazowa nie może być ujemna");
         }
         LocalDate dueDate = req.dueDate() != null ? req.dueDate() : signingDate.plusDays(14);
-        contract.setPaymentDue(paymentRepo.save(new PaymentDue(contract, base, BigDecimal.ZERO, BigDecimal.ZERO, dueDate, UNPAID)));
+        contract.setPaymentDue(paymentRepo.save(new PaymentDue(contract, base, BigDecimal.ZERO, BigDecimal.ZERO, dueDate, PaymentDue.UNPAID)));
 
         for (ServiceOrderRequest order : services) {
             Objects.requireNonNull(order.serviceId(), "serviceId jest wymagane");
