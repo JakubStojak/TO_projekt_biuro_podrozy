@@ -7,7 +7,9 @@ import pl.edu.agh.to.travelagency.model.person.Person;
 import pl.edu.agh.to.travelagency.model.vacation.Vacation;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -38,8 +40,11 @@ public class Contract {
 
     private String status;
 
-    @OneToOne(mappedBy = "contract")
+    @OneToOne(mappedBy = "contract", cascade = CascadeType.REMOVE)
     private PaymentDue paymentDue;
+
+    @OneToMany(mappedBy = "contract", cascade = CascadeType.REMOVE)
+    private List<ContractServiceItem> serviceItems = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(
@@ -113,6 +118,10 @@ public class Contract {
     public void setStatus(String status) { this.status = status; }
 
     public PaymentDue getPaymentDue() { return paymentDue; }
+
+    public void setPaymentDue(PaymentDue paymentDue) { this.paymentDue = paymentDue; }
+
+    public List<ContractServiceItem> getServiceItems() { return serviceItems; }
 
     @Override
     public boolean equals(Object o) {

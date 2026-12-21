@@ -80,6 +80,14 @@ public class PriceListItem {
         return validTo;
     }
 
+    public void setUnitPrice(BigDecimal unitPrice) {
+        this.unitPrice = Objects.requireNonNull(unitPrice);
+    }
+
+    public void setValidFrom(LocalDate validFrom) { this.validFrom = validFrom; }
+
+    public void setValidTo(LocalDate validTo) { this.validTo = validTo; }
+
     public boolean isOrderable() {
         return availability != ServiceAvailability.NOT_APPLICABLE;
     }

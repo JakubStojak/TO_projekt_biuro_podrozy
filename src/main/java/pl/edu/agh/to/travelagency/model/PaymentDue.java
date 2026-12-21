@@ -53,6 +53,13 @@ public class PaymentDue {
 
     public String getPaymentStatus() { return paymentStatus; }
 
+    public void setBaseAmount(BigDecimal baseAmount) {
+        this.baseAmount = baseAmount != null ? baseAmount.max(BigDecimal.ZERO) : BigDecimal.ZERO;
+        updateExtraServices(getExtraServicesAmount(), getWalletCoveredAmount());
+    }
+
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+
     public void updateExtraServices(BigDecimal grossExtraServicesAmount, BigDecimal walletCoveredAmount) {
         BigDecimal gross = grossExtraServicesAmount != null ? grossExtraServicesAmount.max(BigDecimal.ZERO) : BigDecimal.ZERO;
         BigDecimal covered = walletCoveredAmount != null ? walletCoveredAmount.max(BigDecimal.ZERO).min(gross) : BigDecimal.ZERO;

@@ -66,4 +66,25 @@ public class TravelService {
     public void setServiceOption(ServiceOption serviceOption) {
         this.serviceOption = serviceOption;
     }
+
+    public void setName(String name) { this.name = name; }
+
+    public void setDescription(String description) { this.description = description; }
+
+    public void setCategory(String category) { this.category = category; }
+
+    public void setDedicatedVacationType(VacationType dedicatedVacationType) {
+        this.dedicatedVacationType = dedicatedVacationType;
+    }
+
+    public void setServiceProvider(ServiceProvider serviceProvider) {
+        this.serviceProvider = Objects.requireNonNull(serviceProvider);
+    }
+
+    @PrePersist
+    void fillMissingProvider() {
+        if (serviceProvider == null) {
+            serviceProvider = serviceOption != null ? serviceOption.getDefaultProvider() : ServiceProvider.LOCAL_TOUR_COMPANY;
+        }
+    }
 }
