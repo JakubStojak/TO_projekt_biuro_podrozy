@@ -9,7 +9,7 @@ import pl.edu.agh.to.travelagency.dto.ErrorResponse;
 import java.util.NoSuchElementException;
 
 // zamienia wyjątki z nowych kontrolerów na błędy HTTP
-@RestControllerAdvice(assignableTypes = {ManagementController.class, ContractController.class})
+@RestControllerAdvice(assignableTypes = {ManagementController.class, ContractController.class, ServiceOptionController.class})
 public class ApiExceptionHandler {
 
     @ExceptionHandler(NoSuchElementException.class)

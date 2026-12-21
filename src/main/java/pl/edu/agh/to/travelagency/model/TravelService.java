@@ -81,6 +81,10 @@ public class TravelService {
         this.serviceProvider = Objects.requireNonNull(serviceProvider);
     }
 
+    public ServiceProvider providerFor(VacationType vacationType) {
+        return serviceOption != null ? serviceOption.providerFor(vacationType) : serviceProvider;
+    }
+
     @PrePersist
     void fillMissingProvider() {
         if (serviceProvider == null) {
