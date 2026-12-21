@@ -1,12 +1,22 @@
 package pl.edu.agh.to.travelagency.model;
 
 public enum ServiceProvider {
-    AIRLINE,
-    HOTEL,
-    SHIP,
-    RESTAURANT,
-    SPA,
-    LOCAL_TOUR_COMPANY,
-    INSURER,
-    CAR_RENTAL
+    AIRLINE("Linie lotnicze"),
+    HOTEL("Hotel"),
+    SHIP("Statek"),
+    RESTAURANT("Restauracja"),
+    SPA("SPA"),
+    LOCAL_TOUR_COMPANY("Lokalna firma wycieczkowa"),
+    INSURER("Ubezpieczyciel"),
+    CAR_RENTAL("Wypożyczalnia samochodów");
+
+    private final String displayName;
+
+    ServiceProvider(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
 }
