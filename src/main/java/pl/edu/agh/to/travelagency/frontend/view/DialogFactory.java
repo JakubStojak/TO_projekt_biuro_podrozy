@@ -294,4 +294,124 @@ public final class DialogFactory {
                 : new PriceRequest(agency.getValue().id(), service.getValue().getId(), type.getValue(), money(price), from.getValue(), to.getValue(), availability.getValue(), Integer.parseInt(limit.getText())));
         return result(dialog);
     }
+
+    private static ListView<PersonDto> participants(List<PersonDto> persons) {
+        ListView<PersonDto> list = new ListView<>();
+        list.getItems().setAll(persons);
+        list.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        list.setCellFactory(view -> new ListCell<>() {
+            protected void updateItem(PersonDto person, boolean empty) {
+                super.updateItem(person, empty);
+                setText(empty || person == null ? null : person.firstName() + " " + person.lastName() + " (" + person.personalId() + ")");
+            }
+        });
+        list.setPrefHeight(110);
+        return list;
+    }
+
+    public static Optional<ContractRequest> showContractDialog(List<ClientDto> clients, List<AgencyDto> agencies, List<VacationDto> vacations, List<PersonDto> persons, List<PriceDetailsDto> prices) {
+        TextField number = new TextField();
+        ComboBox<ClientDto> client = choices(clients, null, ClientDto::fullName);
+        ComboBox<AgencyDto> agency = choices(agencies, null, AgencyDto::name);
+        ComboBox<VacationDto> vacation = choices(vacations.stream().filter(v -> v.contractNumber() == null).toList(), null, v -> v.offeringName() + " - " + v.location());
+        DatePicker signing = new DatePicker(LocalDate.now());
+        TextField status = new TextField("ACTIVE");
+        ListView<PersonDto> people = participants(persons);
+        TextField base = new TextField("0");
+        DatePicker due = new DatePicker(LocalDate.now().plusDays(14));
+        ComboBox<PriceDetailsDto> service = choices(List.of(), null, p -> p.service() + " - " + p.unitPrice());
+        TextField quantity = new TextField("1");
+        DatePicker serviceDate = new DatePicker();
+        Runnable update = () -> {
+            service.getItems().clear();
+            service.setValue(null);
+            if (agency.getValue() != null && vacation.getValue() != null) {
+                service.getItems().setAll(prices.stream().filter(p -> agency.getValue().id().equals(p.agencyId()) && vacation.getValue().type().equals(p.vacationType()) && p.serviceId() != null && p.availability() != ServiceAvailability.NOT_APPLICABLE).toList());
+            }
+        };
+        agency.setOnAction(e -> update.run());
+        vacation.setOnAction(e -> update.run());
+        GridPane grid = createGrid();
+        addRow(grid, 0, "Numer umowy:", number);
+        addRow(grid, 1, "Klient:", client);
+        addRow(grid, 2, "Agencja:", agency);
+        addRow(grid, 3, "Wypoczynek:", vacation);
+        addRow(grid, 4, "Data podpisania:", signing);
+        addRow(grid, 5, "Status:", status);
+        addRow(grid, 6, "Uczestnicy (Ctrl/Cmd):", people);
+        addRow(grid, 7, "Kwota bazowa:", base);
+        addRow(grid, 8, "Termin płatności:", due);
+        addRow(grid, 9, "Pierwsza usługa:", service);
+        addRow(grid, 10, "Ilość:", quantity);
+        addRow(grid, 11, "Data usługi:", serviceDate);
+        Dialog<ContractRequest> dialog = createDialog("Dodawanie umowy", "Wybierz dane umowy", grid);
+        dialog.setResultConverter(button -> {
+            if (button != ButtonType.OK || number.getText().isBlank() || client.getValue() == null || agency.getValue() == null || vacation.getValue() == null) return null;
+            if (vacation.getValue().type() == VacationType.DYNAMIC_PACKAGING && service.getValue() == null) {
+                throw new IllegalArgumentException("W dynamicznym pakietowaniu wybierz co najmniej jedną usługę.");
+            }
+            if (service.getValue() != null && serviceDate.getValue() != null
+                    && (serviceDate.getValue().isBefore(vacation.getValue().startDate()) || serviceDate.getValue().isAfter(vacation.getValue().endDate()))) {
+                throw new IllegalArgumentException("Data usługi musi mieścić się w terminie wypoczynku.");
+            }
+            List<ServiceOrderRequest> orders = service.getValue() == null ? List.of() : List.of(new ServiceOrderRequest(service.getValue().serviceId(), Integer.parseInt(quantity.getText()), serviceDate.getValue()));
+            return new ContractRequest(number.getText(), client.getValue().id(), agency.getValue().id(), vacation.getValue().id(), signing.getValue(), status.getText(), people.getSelectionModel().getSelectedItems().stream().map(PersonDto::id).toList(), money(base), due.getValue(), orders);
+        });
+        return result(dialog);
+    }
+
+    public static Optional<ContractUpdateRequest> showContractEditDialog(ContractSummaryDto selected, ContractDetailsDto details, LocalDate dueDate, List<PersonDto> persons) {
+        TextField number = new TextField(selected.contractNumber());
+        DatePicker signing = new DatePicker(selected.signingDate());
+        TextField status = new TextField(selected.status());
+        ListView<PersonDto> people = participants(persons);
+        CheckBox change = new CheckBox("Zastąp listę uczestników");
+        people.disableProperty().bind(change.selectedProperty().not());
+        TextField base = new TextField(details.baseAmount() == null ? "" : details.baseAmount().toPlainString());
+        DatePicker due = new DatePicker(dueDate);
+        GridPane grid = createGrid();
+        addRow(grid, 0, "Numer umowy:", number);
+        addRow(grid, 1, "Data podpisania:", signing);
+        addRow(grid, 2, "Status:", status);
+        Label current = new Label(String.join(", ", selected.participants()));
+        current.setWrapText(true);
+        current.setMaxWidth(280);
+        addRow(grid, 3, "Obecni uczestnicy:", current);
+        addRow(grid, 4, "", change);
+        addRow(grid, 5, "Uczestnicy (Ctrl/Cmd):", people);
+        addRow(grid, 6, "Kwota bazowa:", base);
+        addRow(grid, 7, "Termin płatności:", due);
+        Dialog<ContractUpdateRequest> dialog = createDialog("Edycja umowy", "Zmień dane umowy", grid);
+        dialog.setResultConverter(button -> button == ButtonType.OK && !number.getText().isBlank()
+                ? new ContractUpdateRequest(number.getText(), signing.getValue(), status.getText(), change.isSelected() ? people.getSelectionModel().getSelectedItems().stream().map(PersonDto::id).toList() : null, money(base), due.getValue()) : null);
+        return result(dialog);
+    }
+
+    public static Optional<ServiceOrderRequest> showOrderDialog(List<AvailableServiceDto> services) {
+        ComboBox<AvailableServiceDto> service = choices(services, null, s -> s.name() + " - " + s.unitPrice() + " (" + s.availability() + ")");
+        TextField quantity = new TextField("1");
+        DatePicker date = new DatePicker();
+        GridPane grid = createGrid();
+        addRow(grid, 0, "Usługa:", service);
+        addRow(grid, 1, "Ilość:", quantity);
+        addRow(grid, 2, "Data usługi:", date);
+        Dialog<ServiceOrderRequest> dialog = createDialog("Zamówienie usługi", "Wybierz usługę", grid);
+        dialog.setResultConverter(button -> button == ButtonType.OK && service.getValue() != null
+                ? new ServiceOrderRequest(service.getValue().serviceId(), Integer.parseInt(quantity.getText()), date.getValue()) : null);
+        return result(dialog);
+    }
+
+    public static Optional<PaymentRequest> showPaymentDialog() {
+        TextField amount = new TextField();
+        DatePicker date = new DatePicker(LocalDate.now());
+        TextField note = new TextField();
+        GridPane grid = createGrid();
+        addRow(grid, 0, "Kwota:", amount);
+        addRow(grid, 1, "Data wpłaty:", date);
+        addRow(grid, 2, "Uwagi:", note);
+        Dialog<PaymentRequest> dialog = createDialog("Rejestracja wpłaty", "Wprowadź dane wpłaty", grid);
+        dialog.setResultConverter(button -> button == ButtonType.OK && !amount.getText().isBlank()
+                ? new PaymentRequest(money(amount), date.getValue(), note.getText()) : null);
+        return result(dialog);
+    }
 }

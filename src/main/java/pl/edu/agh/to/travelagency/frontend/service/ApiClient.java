@@ -271,10 +271,126 @@ public class ApiClient {
                 .body(new ParameterizedTypeReference<>() {});
     }
 
+    public List<ContractSummaryDto> getContractSummaries() {
+        return restClient.get()
+                .uri("/contracts/summary")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public ContractSummaryDto addContract(ContractRequest dto) {
+        return restClient.post()
+                .uri("/contracts")
+                .body(dto)
+                .retrieve()
+                .body(ContractSummaryDto.class);
+    }
+
+    public ContractSummaryDto updateContract(UUID id, ContractUpdateRequest dto) {
+        return restClient.put()
+                .uri("/contracts/{id}", id)
+                .body(dto)
+                .retrieve()
+                .body(ContractSummaryDto.class);
+    }
+
+    public void deleteContract(UUID id) {
+        restClient.delete()
+                .uri("/contracts/{id}", id)
+                .retrieve()
+                .toBodilessEntity();
+    }
+
+    public ContractDetailsDto getContractDetails(UUID id) {
+        return restClient.get()
+                .uri("/contracts/{id}", id)
+                .retrieve()
+                .body(ContractDetailsDto.class);
+    }
+
+    public List<AvailableServiceDto> getAvailableServices(UUID id) {
+        return restClient.get()
+                .uri("/contracts/{id}/available-services", id)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public ContractDetailsDto orderService(UUID id, ServiceOrderRequest dto) {
+        return restClient.post()
+                .uri("/contracts/{id}/services", id)
+                .body(dto)
+                .retrieve()
+                .body(ContractDetailsDto.class);
+    }
+
+    public ContractDetailsDto cancelService(UUID id, UUID itemId) {
+        return restClient.delete()
+                .uri("/contracts/{id}/services/{itemId}", id, itemId)
+                .retrieve()
+                .body(ContractDetailsDto.class);
+    }
+
+    public List<AccountingEntryDto> getAccountingEntries() {
+        return restClient.get()
+                .uri("/accounting/payments")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public AccountingSummaryDto getAccountingSummary() {
+        return restClient.get()
+                .uri("/accounting/summary")
+                .retrieve()
+                .body(AccountingSummaryDto.class);
+    }
+
+    public List<PaymentRecordDto> getPaymentHistory(UUID id) {
+        return restClient.get()
+                .uri("/accounting/contracts/{id}/payments", id)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public AccountingEntryDto registerPayment(UUID id, PaymentRequest dto) {
+        return restClient.post()
+                .uri("/accounting/contracts/{id}/payments", id)
+                .body(dto)
+                .retrieve()
+                .body(AccountingEntryDto.class);
+    }
+
+    public List<ProviderDto> getProviders() {
+        return restClient.get()
+                .uri("/providers")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public List<ProviderOrderDto> getProviderOrders(ServiceProvider provider) {
+        return restClient.get()
+                .uri("/providers/{provider}/orders", provider.name())
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
     public List<ServiceOptionDto> getServiceOptions(VacationType type) {
         return restClient.get()
                 .uri("/service-options?vacationType={type}", type.name())
                 .retrieve()
                 .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public List<UserDto> getUsers() {
+        return restClient.get()
+                .uri("/session/users")
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+    }
+
+    public UserDto getCurrentUser() {
+        return restClient.get()
+                .uri("/session")
+                .retrieve()
+                .body(UserDto.class);
     }
 }
