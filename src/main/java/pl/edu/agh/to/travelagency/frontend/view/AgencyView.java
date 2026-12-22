@@ -4,7 +4,7 @@ package pl.edu.agh.to.travelagency.frontend.view;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-import pl.edu.agh.to.travelagency.frontend.model.AgencyDto;
+import pl.edu.agh.to.travelagency.dto.AgencyDto;
 import pl.edu.agh.to.travelagency.frontend.service.ApiClient;
 
 public class AgencyView {
@@ -43,7 +43,20 @@ public class AgencyView {
                 )
         );
 
-        ViewSupport.addDeleteColumn(
+        Button edit = ViewSupport.button("Edytuj");
+        edit.setOnAction(e -> {
+            AgencyDto selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            DialogFactory.showAgencyDialog(selected).ifPresent(request ->
+                    ViewSupport.execute(
+                            "Edycja agencji", edit,
+                            () -> api.updateAgency(selected.id(), request),
+                            result -> load(), status
+                    )
+            );
+        });
+
+        if (api.canEdit()) ViewSupport.addDeleteColumn(
                 table,
                 AgencyDto::name,
                 agency -> api.deleteAgency(agency.id()),
@@ -57,8 +70,7 @@ public class AgencyView {
                 "Agencje",
                 "Lista biur podróży",
                 table,
-                refresh,
-                add
+                api.canEdit() ? new Button[]{refresh, add, edit} : new Button[]{refresh}
         );
     }
 

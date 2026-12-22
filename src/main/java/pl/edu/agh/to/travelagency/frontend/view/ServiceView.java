@@ -4,14 +4,14 @@ package pl.edu.agh.to.travelagency.frontend.view;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-import pl.edu.agh.to.travelagency.frontend.model.TravelServiceDto;
+import pl.edu.agh.to.travelagency.model.TravelService;
 import pl.edu.agh.to.travelagency.frontend.service.ApiClient;
 
 public class ServiceView {
 
     private final ApiClient api;
     private final Label status;
-    private final TableView<TravelServiceDto> table =
+    private final TableView<TravelService> table =
             ViewSupport.table("Brak usług");
 
     public ServiceView(ApiClient api, Label status) {
@@ -20,19 +20,22 @@ public class ServiceView {
     }
 
     public VBox getView() {
-        ViewSupport.addColumn(table, "Nazwa", TravelServiceDto::name, 150);
+        ViewSupport.addColumn(table, "Nazwa", TravelService::getName, 150);
         ViewSupport.addColumn(
-                table, "Opis", TravelServiceDto::description, 220
+                table, "Opis", TravelService::getDescription, 220
         );
         ViewSupport.addColumn(
-                table, "Kategoria", TravelServiceDto::category, 130
+                table, "Kategoria", TravelService::getCategory, 130
         );
         ViewSupport.addColumn(
                 table,
                 "Typ wypoczynku",
-                TravelServiceDto::dedicatedVacationType,
+                TravelService::getDedicatedVacationType,
                 150
         );
+
+        ViewSupport.addColumn(table, "Dostawca", TravelService::getServiceProvider, 130);
+        ViewSupport.addColumn(table, "Opcja", TravelService::getServiceOption, 130);
 
         Button refresh = ViewSupport.button("Odśwież");
         Button add = ViewSupport.greenButton("Dodaj usługę");
@@ -51,10 +54,23 @@ public class ServiceView {
                 )
         );
 
-        ViewSupport.addDeleteColumn(
+        Button edit = ViewSupport.button("Edytuj");
+        edit.setOnAction(e -> {
+            TravelService selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            DialogFactory.showServiceDialog(selected).ifPresent(request ->
+                    ViewSupport.execute(
+                            "Edycja usługi", edit,
+                            () -> api.updateService(selected.getId(), request),
+                            result -> load(), status
+                    )
+            );
+        });
+
+        if (api.canEdit()) ViewSupport.addDeleteColumn(
                 table,
-                TravelServiceDto::name,
-                service -> api.deleteService(service.id()),
+                TravelService::getName,
+                service -> api.deleteService(service.getId()),
                 this::load,
                 status
         );
@@ -65,8 +81,7 @@ public class ServiceView {
                 "Usługi",
                 "Usługi oferowane przez biuro podróży",
                 table,
-                refresh,
-                add
+                api.canEdit() ? new Button[]{refresh, add, edit} : new Button[]{refresh}
         );
     }
 

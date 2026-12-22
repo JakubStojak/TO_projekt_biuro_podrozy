@@ -2,6 +2,7 @@ package pl.edu.agh.to.travelagency.model.vacation;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.UUID;
@@ -59,6 +60,14 @@ public abstract class Vacation {
     }
 
     public abstract VacationType getVacationType();
+
+    public BigDecimal getPassengerWalletLimit() {
+        return BigDecimal.ZERO;
+    }
+
+    public boolean requiresAtLeastOneService() {
+        return false;
+    }
 
     public String getLocation() { return location; }
 

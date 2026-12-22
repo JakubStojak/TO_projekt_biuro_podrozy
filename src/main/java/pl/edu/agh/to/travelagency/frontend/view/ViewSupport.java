@@ -67,15 +67,14 @@ public final class ViewSupport {
     public static <T> void addColumn(
             TableView<T> table,
             String title,
-            Function<T, String> valueProvider,
+            Function<T, ?> valueProvider,
             double minWidth
     ) {
         TableColumn<T, String> column = new TableColumn<>(title);
 
         column.setCellValueFactory(data ->
                 new javafx.beans.property.SimpleStringProperty(
-                        Optional.ofNullable(valueProvider.apply(data.getValue()))
-                                .orElse("")
+                        java.util.Objects.toString(valueProvider.apply(data.getValue()), "")
                 )
         );
 
@@ -305,5 +304,13 @@ public final class ViewSupport {
         thread.setDaemon(true);
         thread.start();
     }
-}
 
+    public static String format(Object value) {
+        return value == null ? "" : value.toString();
+    }
+
+    public static String money(java.math.BigDecimal amount) {
+        return amount == null ? "" : java.text.NumberFormat.getCurrencyInstance(
+                java.util.Locale.forLanguageTag("pl-PL")).format(amount);
+    }
+}

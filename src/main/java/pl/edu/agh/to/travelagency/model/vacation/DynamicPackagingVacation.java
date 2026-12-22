@@ -23,4 +23,9 @@ public class DynamicPackagingVacation extends Vacation {
     public VacationType getVacationType() {
         return VacationType.DYNAMIC_PACKAGING;
     }
+
+    @Override
+    public boolean requiresAtLeastOneService() {
+        return true;
+    }
 }

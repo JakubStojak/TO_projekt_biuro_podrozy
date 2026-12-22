@@ -4,7 +4,7 @@ package pl.edu.agh.to.travelagency.frontend.view;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-import pl.edu.agh.to.travelagency.frontend.model.PersonDto;
+import pl.edu.agh.to.travelagency.dto.PersonDto;
 import pl.edu.agh.to.travelagency.frontend.service.ApiClient;
 
 public class PersonView {
@@ -49,7 +49,20 @@ public class PersonView {
                 )
         );
 
-        ViewSupport.addDeleteColumn(
+        Button edit = ViewSupport.button("Edytuj");
+        edit.setOnAction(e -> {
+            PersonDto selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) return;
+            DialogFactory.showPersonDialog(selected).ifPresent(request ->
+                    ViewSupport.execute(
+                            "Edycja osoby", edit,
+                            () -> api.updatePerson(selected.id(), request),
+                            result -> load(), status
+                    )
+            );
+        });
+
+        if (api.canEdit()) ViewSupport.addDeleteColumn(
                 table,
                 person -> person.firstName() + " " + person.lastName(),
                 person -> api.deletePerson(person.id()),
@@ -63,8 +76,7 @@ public class PersonView {
                 "Osoby",
                 "Lista osób zarejestrowanych w systemie",
                 table,
-                refresh,
-                add
+                api.canEdit() ? new Button[]{refresh, add, edit} : new Button[]{refresh}
         );
     }
 
